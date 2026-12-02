@@ -1,0 +1,20 @@
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.env
+.env.*
+!.env.example
+
+# Maven / Backend
+backend/target/
+*.jar
+*.war
+*.class
+
+# Logs & OS / IDE
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
