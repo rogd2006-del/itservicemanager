@@ -3,26 +3,36 @@ import { LayoutDashboard, LogOut, Wrench, Loader2, Menu } from 'lucide-react'
 import { api } from './api'
 
 function Login({ onLogin }) {
-  const [email, setEmail] = useState(''); const [password, setPassword] = useState('')
-  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setErr('');
-    try {
-      const data = await api('/auth/login', {
-        method: 'POST',
-        body: { email, password },
-      });
-      onLogin(data.email);
-    } catch (x) {
-      setErr(x.message);
-    } finally {
-      setBusy(false);
+    e.preventDefault()
+    setErr('')
+    if (mode === 'register' && password !== confirm) {
+      setErr('Passwords do not match')
+      return
     }
-  };
+    setBusy(true)
+    try {
+      if (mode === 'register') {
+        await api('/auth/register', { method: 'POST', body: { email, password } })
+      }
+      const data = await api('/auth/login', { method: 'POST', body: { email, password } })
+      onLogin(data.email)
+    } catch (x) {
+      setErr(x.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const cls = 'w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
+  const register = mode === 'register'
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4">
@@ -33,15 +43,20 @@ function Login({ onLogin }) {
             <div className="text-xs text-slate-500">IT Service Manager</div>
           </div>
         </div>
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">{register ? 'Create account' : 'Sign in'}</h1>
+          <p className="text-sm text-slate-500 mt-1">{register ? 'Create a new owner account.' : 'Use your registered account.'}</p>
+        </div>
         <input className={cls} type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required />
-        <input className={cls} type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required />
+        <input className={cls} type="password" placeholder="Password (8+ characters)" value={password} onChange={e => setPassword(e.target.value)} minLength={register ? 8 : undefined} required />
+        {register && <input className={cls} type="password" placeholder="Confirm password" value={confirm} onChange={e => setConfirm(e.target.value)} minLength={8} required />}
         {err && <p className="text-sm text-red-600">{err}</p>}
-        <button disabled={busy || !email || !password} className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2 font-medium flex justify-center">
-  {busy ? <Loader2 className="animate-spin" size={20} /> : 'Sign in'}
-</button>
-{(!email || !password) && !busy && (
-  <p className="text-sm text-gray-600 mt-2">Please fill in both email and password.</p>
-)}
+        <button disabled={busy || !email || !password || (register && !confirm)} className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2 font-medium flex justify-center">
+          {busy ? <Loader2 className="animate-spin" size={20} /> : register ? 'Create account' : 'Sign in'}
+        </button>
+        <button type="button" onClick={() => { setMode(register ? 'login' : 'register'); setErr(''); setConfirm('') }} className="w-full text-sm text-blue-600 hover:underline">
+          {register ? 'Already have an account? Sign in' : 'New here? Create an account'}
+        </button>
       </form>
     </div>
   )

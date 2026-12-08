@@ -21,8 +21,8 @@
 ### Current Features (Phase 1)
 - 🔐 **Session-Based Owner Authentication** — Spring Security (`BCrypt` password hashing + HTTP session cookies) protecting all `/api/**` endpoints.
 - 🖥️ **Responsive Admin Portal** — Clean login screen and dashboard shell built with React, Tailwind CSS, and Lucide icons.
-- ⚡ **Zero-Setup Dev Database** — Uses an in-memory **H2** database by default (with **MySQL 8** driver included for production/local MySQL).
-- 🌱 **Automatic Owner Seeding** — Seeds the initial owner account on startup if none exists.
+- 🗄️ **Persistent MySQL Storage** — Uses **MySQL 8** for accounts and application data.
+- 👤 **Real Account Registration** — Users create persisted accounts; passwords are stored with BCrypt.
 
 ---
 
@@ -32,7 +32,7 @@
 | :--- | :--- |
 | **Frontend** | React 18, Vite 5, Tailwind CSS v4, Lucide React |
 | **Backend** | Java 17, Spring Boot 3.3.5 (Web, Data JPA, Security, Validation) |
-| **Database** | H2 (default in-memory dev DB), MySQL 8 (`mysql-connector-j`) |
+| **Database** | MySQL 8 (`mysql-connector-j`) |
 | **Build Tools** | Maven Wrapper (`mvnw` / `mvnw.cmd`), npm |
 
 ---
@@ -47,7 +47,7 @@ it-service-manager/
 │   │   ├── AdminRepository.java     # Spring Data JPA repository
 │   │   ├── AuthController.java      # /api/auth/* REST endpoints
 │   │   ├── ItsmApplication.java     # Spring Boot entry point
-│   │   └── SecurityConfig.java      # Security filter chain, CORS, & owner seeding
+│   │   └── SecurityConfig.java      # Security filter chain & user authentication
 │   ├── src/main/resources/
 │   │   └── application.properties   # App, DB, and default admin configuration
 │   ├── mvnw / mvnw.cmd              # Maven Wrapper scripts
@@ -108,16 +108,11 @@ Open **http://localhost:5173/** in your browser. Vite automatically proxies `/ap
 
 ---
 
-## 🔑 Default Owner Credentials
+## 🔑 Account Access
 
-On first startup, `SecurityConfig` automatically creates the owner account from `backend/src/main/resources/application.properties`:
+No demo account is seeded. Open the application and select **Create an account** to register a real owner account.
 
-| Setting | Env Variable | Default |
-| :--- | :--- | :--- |
-| **Email** | `ADMIN_EMAIL` | `owner@example.com` |
-| **Password** | `ADMIN_PASSWORD` | `ChangeMe123!` |
-
-> **Tip:** Override these with environment variables before starting the backend in any shared or production environment.
+Passwords must contain at least 8 characters and are stored as BCrypt hashes in MySQL.
 
 ---
 
@@ -125,7 +120,8 @@ On first startup, `SecurityConfig` automatically creates the owner account from 
 
 | Method | Endpoint | Auth Required | Description |
 | :--- | :--- | :---: | :--- |
-| `POST` | `/api/auth/login` | No | Authenticates owner with `{ email, password }` and sets session cookie |
+| `POST` | `/api/auth/register` | No | Creates an owner account with `{ email, password }` |
+| `POST` | `/api/auth/login` | No | Authenticates an owner and sets a session cookie |
 | `GET` | `/api/auth/me` | Yes | Returns the currently authenticated user's `{ email }` |
 | `POST` | `/api/auth/logout` | Yes | Invalidates the current HTTP session |
 

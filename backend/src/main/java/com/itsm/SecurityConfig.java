@@ -1,6 +1,4 @@
 package com.itsm;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,7 +30,7 @@ public class SecurityConfig {
     http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
       .csrf(c -> c.disable())
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-      .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login").permitAll().requestMatchers("/api/**").authenticated().anyRequest().permitAll())
+      .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login", "/api/auth/register").permitAll().requestMatchers("/api/**").authenticated().anyRequest().permitAll())
       .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
     return http.build();
   }
@@ -45,8 +43,5 @@ public class SecurityConfig {
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);
     return source;
-  }
-  @Bean CommandLineRunner seed(AdminRepository repo, PasswordEncoder enc, @Value("${app.admin.email}") String email, @Value("${app.admin.password}") String pw){
-    return args -> { if (repo.count()==0){ Admin a=new Admin(); a.setEmail(email); a.setPasswordHash(enc.encode(pw)); repo.save(a);} };
   }
 }
